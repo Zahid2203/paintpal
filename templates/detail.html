@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pesanan #{{ pesanan.id_pesanan }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+    <div class="container mx-auto max-w-3xl p-6">
+        <a href="{{ url_for('index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 mb-6 transition-colors">
+            ← Kembali ke Dashboard
+        </a>
+
+        <div class="bg-white rounded-xl shadow-xs border border-slate-100 p-6 mb-6">
+            <div class="flex justify-between items-start border-b border-slate-100 pb-4 mb-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800">Detail Komisi #{{ pesanan.id_pesanan }}</h1>
+                    <p class="text-slate-400 text-sm">Artist: {{ pesanan.nama_pelukis }} | Client: {{ pesanan.nama_klien }}</p>
+                </div>
+                <div>
+                    {% if pesanan.__class__.__name__ == 'PesananDigital' %}
+                    <span class="bg-blue-50 text-blue-600 text-xs px-3 py-1 rounded-md font-medium border border-blue-100">Digital Artwork</span>
+                    {% else %}
+                    <span class="bg-emerald-50 text-emerald-600 text-xs px-3 py-1 rounded-md font-medium border border-emerald-100">Physical Artwork</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Menampilkan Atribut Spesifik Hasil Inheritance -->
+            <div class="grid grid-cols-2 gap-4 text-sm mb-6">
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    <span class="text-slate-400 block text-xs uppercase font-semibold">Harga & Lisensi</span>
+                    <p class="font-semibold text-slate-700 mt-0.5">Rp {{ "{:,}".format(pesanan.harga_dasar) }}</p>
+                    <p class="text-xs text-indigo-600 font-medium mt-0.5">📜 {{ pesanan.jenis_lisensi }}</p>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    <span class="text-slate-400 block text-xs uppercase font-semibold">Spesifikasi Karya</span>
+                    {% if pesanan.__class__.__name__ == 'PesananDigital' %}
+                    <p class="text-slate-700 font-medium mt-0.5">Resolusi: {{ pesanan.dpi }} DPI</p>
+                    <p class="text-slate-700 font-medium">Format: .{{ pesanan.format_file }}</p>
+                    {% else %}
+                    <p class="text-slate-700 font-medium mt-0.5">Media: {{ pesanan.media }}</p>
+                    <p class="text-slate-700 font-medium">Ukuran: {{ pesanan.ukuran }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Status Tracking (Enkapsulasi) -->
+            <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <span class="text-slate-400 text-xs block font-semibold uppercase">Status Pembayaran</span>
+                    <p class="font-medium text-slate-700">{{ pesanan.get_status_pembayaran() }}</p>
+                </div>
+                <div>
+                    <span class="text-slate-400 text-xs block font-semibold uppercase">Tahap Pengerjaan</span>
+                    <p class="font-medium text-slate-700">{{ pesanan.get_progres_artwork() }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian Polimorfisme: Aksi Penyerahan Karya -->
+        <div class="bg-white rounded-xl shadow-xs border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">Finalisasi & Penyerahan Karya</h3>
+            
+            {% if pesanan.get_status_pembayaran() == 'Lunas (100%)' %}
+                <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-4 text-emerald-700 text-sm">
+                    <p class="font-semibold mb-1">✓ Karya Berhasil Diserahkan!</p>
+                    {% if pesanan.__class__.__name__ == 'PesananDigital' %}
+                        <p>Link Unduhan Awan: <a href="{{ pesanan.secure_link }}" target="_blank" class="underline font-mono">{{ pesanan.secure_link }}</a></p>
+                    {% else %}
+                        <p>Nomor Resi Pengiriman: <span class="font-mono bg-emerald-100/50 px-1.5 py-0.5 rounded font-bold">{{ pesanan.nomor_resi }}</span></p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <form action="" method="POST" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1">
+                            {% if pesanan.__class__.__name__ == 'PesananDigital' %}
+                                Masukkan Link Secure Cloud Storage (G-Drive/Dropbox):
+                            {% else %}
+                                Masukkan Nomor Resi Kurir Logistik:
+                            {% endif %}
+                        </label>
+                        <input type="text" name="detail_penyerahan" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:outline-hidden focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-2 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
+                        Serahkan Karya & Lunasi Pembayaran
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
