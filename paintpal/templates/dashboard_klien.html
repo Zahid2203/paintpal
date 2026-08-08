@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_tags %}
+{% block title %}Dashboard Klien — PaintPal{% endblock %}
+
+{% block content %}
+<span class="eyebrow">Dashboard klien</span>
+<h1>Halo, {{ klien.nama }}</h1>
+
+<div class="card">
+  <h2>Ajukan pesanan baru</h2>
+  {% if not daftar_pelukis %}
+    <p class="empty-note">Belum ada pelukis yang terdaftar. Minta salah satu teman kamu daftar sebagai Pelukis dulu.</p>
+  {% else %}
+  <form method="post" action="{{ url_for('ajukan_pesanan') }}" id="form-pesanan">
+    <label for="pelukis">Pilih pelukis</label>
+    <select id="pelukis" name="pelukis" required>
+      {% for p in daftar_pelukis %}
+        <option value="{{ p.email }}">{{ p.nama }} ({{ p.daftar_pesanan_aktif|length }}/{{ p.MAKS_PESANAN_AKTIF }} slot terisi)</option>
+      {% endfor %}
+    </select>
+
+    <label>Tipe pesanan</label>
+    <div class="radio-row">
+      <label><input type="radio" name="tipe" value="digital" checked onclick="toggleTipe()"> Digital</label>
+      <label><input type="radio" name="tipe" value="fisik" onclick="toggleTipe()"> Fisik</label>
+    </div>
+
+    <div id="field-digital">
+      <label for="resolusi_dpi">Resolusi (DPI)</label>
+      <input type="number" id="resolusi_dpi" name="resolusi_dpi" value="300" min="72">
+      <label for="format_file">Format file</label>
+      <select id="format_file" name="format_file">
+        <option value="png">PNG</option>
+        <option value="jpg">JPG</option>
+        <option value="psd">PSD</option>
+      </select>
+    </div>
+
+    <div id="field-fisik" style="display:none">
+      <label for="alamat_kirim">Alamat pengiriman</label>
+      <input type="text" id="alamat_kirim" name="alamat_kirim" placeholder="Jl. ... , Kota">
+    </div>
+
+    <label for="jenis_lisensi">Jenis lisensi</label>
+    <select id="jenis_lisensi" name="jenis_lisensi">
+      <option value="personal">Personal use</option>
+      <option value="commercial">Commercial use</option>
+    </select>
+
+    <label for="harga_dasar">Harga disepakati (Rp)</label>
+    <input type="number" id="harga_dasar" name="harga_dasar" min="0" step="1000" required>
+
+    <button type="submit">Ajukan pesanan</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="section-title">
+  <h2>Riwayat pesanan</h2>
+  <span class="count">{{ klien.riwayat_pesanan|length }}</span>
+</div>
+
+{% if not klien.riwayat_pesanan %}
+  <p class="empty-note">Belum ada pesanan yang diajukan.</p>
+{% endif %}
+
+{% for kontrak in klien.riwayat_pesanan %}
+  <div class="pesanan-item">
+    <div class="pesanan-head">
+      <span class="pesanan-id mono">{{ kontrak.id_pesanan }}</span>
+      <span class="mono">Rp {{ "{:,.0f}".format(kontrak.harga_dasar).replace(",", ".") }}</span>
+    </div>
+    <p class="pesanan-meta">Pelukis: {{ kontrak.pelukis.nama }}</p>
+    {{ status_tags(kontrak) }}
+
+    {% if kontrak.get_status_pembayaran() == "Belum Bayar" %}
+      <form class="inline" method="post" action="{{ url_for('bayar_dp', id_pesanan=kontrak.id_pesanan) }}">
+        <button class="btn-small" type="submit">Bayar DP 50%</button>
+      </form>
+    {% elif kontrak.get_status_pembayaran() == "DP Terbayar" %}
+      <form class="inline" method="post" action="{{ url_for('bayar_lunas', id_pesanan=kontrak.id_pesanan) }}">
+        <button class="btn-small" type="submit">Bayar pelunasan</button>
+      </form>
+    {% endif %}
+
+    {% if kontrak.TIPE == "Fisik" and kontrak.no_resi %}
+      <p class="pesanan-meta" style="margin-top:12px">📦 Nomor resi: <span class="mono">{{ kontrak.no_resi }}</span></p>
+    {% elif kontrak.TIPE == "Digital" and kontrak.link_download %}
+      <p class="pesanan-meta" style="margin-top:12px">🔗 <a href="{{ kontrak.link_download }}">{{ kontrak.link_download }}</a></p>
+    {% endif %}
+
+    {% if sertifikat.get(kontrak.id_pesanan) %}
+      <p class="pesanan-meta">📜 Sertifikat: <span class="mono">{{ sertifikat[kontrak.id_pesanan].id_sertifikat }}</span> — terbit {{ sertifikat[kontrak.id_pesanan].tanggal_terbit }}</p>
+    {% endif %}
+  </div>
+{% endfor %}
+
+<script>
+  function toggleTipe() {
+    const digital = document.querySelector('input[name="tipe"][value="digital"]').checked;
+    document.getElementById('field-digital').style.display = digital ? 'block' : 'none';
+    document.getElementById('field-fisik').style.display = digital ? 'none' : 'block';
+  }
+</script>
+{% endblock %}

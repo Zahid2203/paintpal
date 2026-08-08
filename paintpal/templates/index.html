@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}PaintPal — Komisi Lukisan &amp; Hak Cipta Digital{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="eyebrow">Studi kasus PBO · PaintPal</span>
+  <h1>Komisi lukisan yang jelas alurnya,<br>dari sketsa sampai hak cipta.</h1>
+  <p class="lede">
+    Pelukis kelola pesanan dan progres kerja tanpa kekacauan chat pribadi.
+    Klien tahu persis kapan harus bayar dan siapa yang berhak atas karyanya.
+  </p>
+  <div class="hero-actions">
+    {% if user %}
+      <a class="btn cta" href="{{ url_for('dashboard') }}">Buka dashboard</a>
+    {% else %}
+      <a class="btn cta" href="{{ url_for('register') }}">Buat akun</a>
+      <a class="btn btn-ghost" href="{{ url_for('login') }}">Sudah punya akun</a>
+    {% endif %}
+  </div>
+</section>
+
+<h2>Bagaimana satu pesanan berjalan</h2>
+<div class="pillars">
+  <div class="pillar">
+    <span class="tag">Langkah 1</span>
+    <h3>Ajukan &amp; terima</h3>
+    <p>Klien ajukan pesanan ke pelukis pilihan. Pelukis terima kalau kuotanya (maks. 3 job aktif) masih tersedia.</p>
+  </div>
+  <div class="pillar">
+    <span class="tag">Langkah 2</span>
+    <h3>Termin pembayaran</h3>
+    <p>DP 50% dulu sebelum sketsa dimulai, pelunasan sebelum karya diserahkan.</p>
+  </div>
+  <div class="pillar">
+    <span class="tag">Langkah 3</span>
+    <h3>Serah terima &amp; lisensi</h3>
+    <p>Karya fisik dikirim lewat resi, karya digital lewat link. Sertifikat hak cipta terbit otomatis.</p>
+  </div>
+</div>
+{% endblock %}

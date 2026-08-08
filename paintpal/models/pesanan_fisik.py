@@ -6,6 +6,8 @@ from .kontrak import KontrakPesanan, StatusTidakValidError
 class PesananFisik(KontrakPesanan):
     """Pesanan lukisan media konvensional (kanvas, dsb)."""
 
+    TIPE = "Fisik"
+
     def __init__(self, pelukis, klien, harga_dasar, jenis_lisensi, alamat_kirim):
         super().__init__(pelukis, klien, harga_dasar, jenis_lisensi)
         self.alamat_kirim = alamat_kirim

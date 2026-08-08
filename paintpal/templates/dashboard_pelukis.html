@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_tags %}
+{% block title %}Dashboard Pelukis — PaintPal{% endblock %}
+
+{% block content %}
+<span class="eyebrow">Dashboard pelukis</span>
+<h1>Halo, {{ pelukis.nama }}</h1>
+<p>Kuota pesanan aktif: <strong class="mono">{{ pelukis.daftar_pesanan_aktif|length }}/{{ pelukis.MAKS_PESANAN_AKTIF }}</strong></p>
+
+<div class="section-title">
+  <h2>Pesanan masuk</h2>
+  <span class="count">{{ pelukis.pesanan_masuk|length }}</span>
+</div>
+
+{% if not pelukis.pesanan_masuk %}
+  <p class="empty-note">Belum ada pesanan baru yang menunggu konfirmasi.</p>
+{% endif %}
+
+{% for kontrak in pelukis.pesanan_masuk %}
+  <div class="pesanan-item">
+    <div class="pesanan-head">
+      <span class="pesanan-id mono">{{ kontrak.id_pesanan }}</span>
+      <span class="mono">Rp {{ "{:,.0f}".format(kontrak.harga_dasar).replace(",", ".") }}</span>
+    </div>
+    <p class="pesanan-meta">Dari klien: {{ kontrak.klien.nama }}</p>
+    {{ status_tags(kontrak) }}
+    <form class="inline" method="post" action="{{ url_for('terima_pesanan', id_pesanan=kontrak.id_pesanan) }}">
+      <button class="btn-small btn-teal" type="submit">Terima</button>
+    </form>
+    <form class="inline" method="post" action="{{ url_for('tolak_pesanan', id_pesanan=kontrak.id_pesanan) }}">
+      <button class="btn-small btn-ghost" type="submit">Tolak</button>
+    </form>
+  </div>
+{% endfor %}
+
+<div class="section-title">
+  <h2>Pesanan aktif</h2>
+  <span class="count">{{ pelukis.daftar_pesanan_aktif|length }}</span>
+</div>
+
+{% if not pelukis.daftar_pesanan_aktif %}
+  <p class="empty-note">Belum ada pesanan yang sedang dikerjakan.</p>
+{% endif %}
+
+{% for kontrak in pelukis.daftar_pesanan_aktif %}
+  <div class="pesanan-item">
+    <div class="pesanan-head">
+      <span class="pesanan-id mono">{{ kontrak.id_pesanan }}</span>
+      <span class="mono">Rp {{ "{:,.0f}".format(kontrak.harga_dasar).replace(",", ".") }}</span>
+    </div>
+    <p class="pesanan-meta">Klien: {{ kontrak.klien.nama }}</p>
+    {{ status_tags(kontrak) }}
+
+    <form class="progres-form" method="post" action="{{ url_for('update_progres', id_pesanan=kontrak.id_pesanan) }}">
+      <select name="tahap">
+        <option value="Sketsa">Sketsa</option>
+        <option value="Pewarnaan">Pewarnaan</option>
+        <option value="Finishing">Finishing</option>
+      </select>
+      <button class="btn-small" type="submit">Perbarui progres</button>
+    </form>
+
+    {% if kontrak.siap_diserahkan() %}
+      <form class="inline" method="post" action="{{ url_for('serahkan_karya', id_pesanan=kontrak.id_pesanan) }}">
+        <button class="btn-small btn-teal" type="submit">Serahkan karya</button>
+      </form>
+    {% else %}
+      <p class="empty-note" style="padding-top:10px">
+        Belum bisa diserahkan — pastikan progres "Finishing" dan pembayaran "Lunas" dulu.
+      </p>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

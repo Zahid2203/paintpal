@@ -1,0 +1,10 @@
+{% macro status_tags(kontrak) %}
+  {% set bayar = kontrak.get_status_pembayaran() %}
+  {% set progres = kontrak.get_progres() %}
+  <div class="tagset">
+    <span class="tag-stamp {{ 'sienna' if bayar == 'Belum Bayar' else ('gold' if bayar == 'DP Terbayar' else 'teal') }}">{{ bayar }}</span>
+    <span class="tag-stamp {{ 'teal' if progres == 'Finishing' else ('gold' if progres != 'Belum Mulai' else '') }}">{{ progres }}</span>
+    <span class="tag-stamp">{{ kontrak.TIPE }}</span>
+    <span class="tag-stamp">{{ kontrak.jenis_lisensi|capitalize }} use</span>
+  </div>
+{% endmacro %}

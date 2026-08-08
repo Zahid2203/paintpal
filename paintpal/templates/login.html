@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Masuk — PaintPal{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+  <span class="eyebrow">Selamat datang kembali</span>
+  <h2>Masuk ke PaintPal</h2>
+  <form method="post" action="{{ url_for('login') }}">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
+
+    <button type="submit">Masuk</button>
+  </form>
+</div>
+<p style="text-align:center">Belum punya akun? <a href="{{ url_for('register') }}">Daftar di sini</a></p>
+{% endblock %}

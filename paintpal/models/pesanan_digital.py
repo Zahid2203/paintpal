@@ -6,6 +6,8 @@ from .kontrak import KontrakPesanan, StatusTidakValidError
 class PesananDigital(KontrakPesanan):
     """Pesanan lukisan media digital (file gambar)."""
 
+    TIPE = "Digital"
+
     def __init__(self, pelukis, klien, harga_dasar, jenis_lisensi, resolusi_dpi, format_file):
         super().__init__(pelukis, klien, harga_dasar, jenis_lisensi)
         self.resolusi_dpi = resolusi_dpi

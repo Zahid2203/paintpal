@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Daftar — PaintPal{% endblock %}
+
+{% block content %}
+<div class="card card-narrow">
+  <span class="eyebrow">Akun baru</span>
+  <h2>Daftar ke PaintPal</h2>
+  <form method="post" action="{{ url_for('register') }}">
+    <label for="nama">Nama</label>
+    <input type="text" id="nama" name="nama" required>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
+
+    <label>Daftar sebagai</label>
+    <div class="radio-row">
+      <label><input type="radio" name="role" value="klien" checked> Klien</label>
+      <label><input type="radio" name="role" value="pelukis"> Pelukis</label>
+    </div>
+
+    <button type="submit">Buat akun</button>
+  </form>
+</div>
+<p style="text-align:center">Sudah punya akun? <a href="{{ url_for('login') }}">Masuk di sini</a></p>
+{% endblock %}

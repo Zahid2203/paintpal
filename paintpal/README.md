@@ -1,12 +1,16 @@
 # PaintPal — Sistem Manajemen Komisi Lukisan & Hak Cipta Digital
 
-Versi CLI (backend murni) sebagai fondasi sebelum dibungkus jadi web.
+Ada dua versi di project ini:
+- **`main.py`** — versi CLI, jalanin skenario hardcode buat buktiin class-nya bener (tanpa input manual).
+- **`app.py`** — versi website (Flask), lengkap dengan form, login/register, dan dashboard interaktif. Class OOP di `models/` dipakai apa adanya, ga diubah — cuma "dipanggil" dari route Flask.
 
 ## Struktur folder
 
 ```
 paintpal/
-├── main.py                    # entry point, simulasi alur lengkap
+├── main.py                    # versi CLI (skenario hardcode)
+├── app.py                     # versi website (Flask)
+├── requirements.txt
 ├── models/
 │   ├── __init__.py
 │   ├── user.py                # abstract base class (Abstraction)
@@ -16,21 +20,35 @@ paintpal/
 │   ├── pesanan_fisik.py       # subclass KontrakPesanan (Polymorphism)
 │   ├── pesanan_digital.py     # subclass KontrakPesanan (Polymorphism)
 │   └── sertifikat.py          # simulasi penerbitan sertifikat
-└── README.md
+├── templates/                 # HTML (Jinja2) untuk versi website
+└── static/style.css           # styling versi website
 ```
 
-## Cara menjalankan di VS Code
+## Cara menjalankan versi CLI
 
-1. Buka folder `paintpal` di VS Code (`File > Open Folder`)
-2. Pastikan Python extension sudah terpasang
-3. Buka terminal di VS Code (`` Ctrl+` ``)
-4. Jalankan:
-   ```
-   python main.py
-   ```
-   (kalau di Mac/Linux mungkin perlu `python3 main.py`)
+```
+python main.py
+```
 
 Tidak ada dependency eksternal — murni Python standar (`abc`, `random`, `datetime`).
+
+## Cara menjalankan versi website (di VS Code)
+
+1. Buka folder `paintpal` di VS Code
+2. Buka terminal (`` Ctrl+` ``)
+3. (Sekali saja) install dependency:
+   ```
+   pip install -r requirements.txt
+   ```
+4. Jalankan servernya:
+   ```
+   python app.py
+   ```
+5. Buka browser ke **http://127.0.0.1:5000**
+
+Coba alurnya: daftar 1 akun **Pelukis** dan 1 akun **Klien** (pakai email beda), login sebagai Klien lalu ajukan pesanan, lalu login sebagai Pelukis untuk terima & proses pesanannya.
+
+**Catatan penting:** data disimpan di *memory* Python (dict biasa), bukan di database sungguhan. Artinya **semua data hilang setiap server di-restart**. Ini cukup untuk demo/tugas — kalau nanti mau data permanen, langkah selanjutnya adalah ganti `USERS`/`PESANAN`/`SERTIFIKAT` di `app.py` dengan database (misal SQLite).
 
 ## Peta 4 Pilar OOP di kode ini
 
